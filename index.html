@@ -45,15 +45,16 @@
       </div>
       <div id="resultado" hidden>
         <div class="nums">
-          <div class="num"><b id="nReg"></b><small>Registros</small></div>
-          <div class="num"><b id="nF"></b><small>De fornecedores</small></div>
-          <div class="num"><b id="nI"></b><small>De impostos</small></div>
-          <div class="num" id="nSemCx"><b id="nSem"></b><small>Sem cadastro</small></div>
-          <div class="num"><b id="nAberto"></b><small>Total em aberto</small></div>
+          <div class="num"><b id="nReg"></b><small>Registros que saem<em id="nRegDe"></em></small></div>
+          <div class="num"><b id="nF"></b><small>De fornecedores<em id="nFDe"></em></small></div>
+          <div class="num"><b id="nI"></b><small>De impostos<em id="nIDe"></em></small></div>
+          <div class="num" id="nSemCx"><b id="nSem"></b><small>Sem cadastro<em id="nSemDe"></em></small></div>
+          <div class="num"><b id="nAberto"></b><small>Total em aberto que sai<em id="nAbertoDe"></em></small></div>
         </div>
         <div class="card">
-          <div class="cab"><h2>Registros lidos</h2><div class="acoes"><button type="button" class="sec" id="limpar">Limpar</button><button type="button" id="exportar">Exportar para Excel</button></div></div>
-          <div class="tw" tabindex="0" role="region" aria-label="Registros lidos"><table id="tabReg"><thead><tr><th class="n">Conta</th><th class="n">Empresa</th><th>Nr.Doc.</th><th class="n">Parc.</th><th>Fornecedor</th><th>Vencimento</th><th class="n">Dias em atraso</th><th class="n">Valor da duplicata</th><th class="n">Valor em aberto</th><th>Tipo</th></tr></thead><tbody id="corpoReg"></tbody></table></div>
+          <div class="cab"><h2>Registros lidos</h2><div class="acoes"><button type="button" class="sec" id="limpar">Limpar</button><button type="button" class="sec" id="btnColunas" aria-haspopup="dialog">Colunas ▾</button><button type="button" id="exportar">Exportar para Excel</button></div></div>
+          <div class="ativos" id="filtrosAtivos"></div>
+          <div class="tw" tabindex="0" role="region" aria-label="Registros lidos"><table id="tabReg"><thead><tr id="cabecReg"></tr></thead><tbody id="corpoReg"></tbody></table></div>
           <div class="paginacao"><span id="pagTxt"></span><button type="button" class="sec mini" id="pagAnt">Anterior</button><button type="button" class="sec mini" id="pagProx">Próxima</button></div>
         </div>
       </div>
@@ -104,5 +105,6 @@
   <p class="msg txt-err" id="edErro" role="alert"></p>
   <div class="dlg-botoes"><button type="button" class="perigo" id="edExcluir">Excluir</button><button type="button" class="sec" id="edCancelar">Cancelar</button><button type="submit">Salvar</button></div>
 </form></dialog>
+<div class="pop" id="popFiltro" role="dialog" hidden></div>
 </body>
 </html>

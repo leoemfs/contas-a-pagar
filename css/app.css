@@ -128,6 +128,30 @@ button:focus-visible,.nav a:focus-visible,.dz:focus-visible,input:focus-visible,
 .num.pend b{color:var(--warn)}
 td{font-variant-numeric:tabular-nums}
 #tabReg td{white-space:nowrap}
+/* Filtro no título das colunas e escolha das colunas */
+#tabReg th{padding:0}
+.th{all:unset;box-sizing:border-box;display:flex;width:100%;align-items:center;gap:6px;padding:7px 9px;cursor:pointer;font-weight:700}
+.th:hover{background:var(--accent2)}.th:focus-visible{outline:2px solid var(--on-accent);outline-offset:-3px}
+th.n .th{justify-content:flex-end}
+.th i{font-style:normal;font-size:10px;line-height:1;padding:4px 5px;border-radius:5px;border:1px solid currentColor;opacity:.75}
+.th.com i{background:var(--on-accent);color:var(--accent);opacity:1}
+th.fora .th span,td.fora{text-decoration:line-through}td.fora{color:var(--muted);opacity:.6}
+.pop{position:fixed;z-index:20;width:300px;max-width:calc(100vw - 16px);background:var(--card);border:1px solid var(--card-borda);border-radius:12px;box-shadow:0 12px 34px rgba(0,0,0,.28);padding:12px;font-size:13px}
+.pop h3{margin:0 0 8px;font-size:14px}
+.pop .lista{max-height:min(300px,38vh);overflow:auto;border:1px solid var(--line);border-radius:8px;margin:8px 0;padding:4px 0}
+.op{display:flex;align-items:center;gap:8px;padding:4px 10px}.op:hover{background:var(--infobg)}
+.op label{display:flex;gap:8px;flex:1;min-width:0;align-items:center;cursor:pointer}.op label span{overflow-wrap:anywhere}
+.op small{color:var(--muted)}
+.op button{padding:1px 7px;font-size:11.5px;border-color:transparent}
+.op.todos{border-bottom:1px solid var(--line);font-weight:600}
+.pop input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px;flex:none;margin:0}
+.dupla{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sai{display:flex;gap:8px;align-items:center;border-top:1px solid var(--line);margin-top:10px;padding-top:10px;cursor:pointer;font-weight:600}
+.pop .dlg-botoes{margin-top:12px;justify-content:space-between}
+.ativos{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 10px;font-size:12.5px}
+.ativos .chip{display:inline-flex;gap:6px;align-items:center;color:var(--text);background:var(--infobg)}
+.ativos .chip button{all:unset;cursor:pointer;font-weight:700;padding:0 3px;color:var(--accent)}.ativos .chip button:focus-visible{outline:2px solid var(--accent2)}
+.num small em{font-style:normal;display:block}
 td.vazio{padding:18px;color:var(--muted)}td.act{text-align:right;white-space:nowrap}td.act button{margin-left:4px}
 .tw th.act{text-align:right}
 .tabela-nomes td{vertical-align:middle}

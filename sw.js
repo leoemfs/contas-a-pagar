@@ -2,7 +2,7 @@
    O endereço leoemfs.github.io é dividido com outros projetos: mexe só na cópia com o nome abaixo.
    Arquivo novo no app: acrescentar na lista. */
 const COPIA = 'contas-a-pagar-app';
-const ARQUIVOS = ['./', 'manifest.webmanifest', 'css/app.css', 'js/aparencia.js', 'js/app.js', 'js/cadastro.js', 'js/leitura-pdf.js', 'js/planilha.js',
+const ARQUIVOS = ['./', 'manifest.webmanifest', 'css/app.css', 'js/aparencia.js', 'js/app.js', 'js/cadastro.js', 'js/filtro.js', 'js/leitura-pdf.js', 'js/planilha.js',
   'lib/jszip.min.js', 'lib/pdf.min.mjs', 'lib/pdf.worker.min.mjs', 'icones/icone.svg', 'icones/icone-192.png', 'icones/icone-512.png'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(COPIA).then(c => c.addAll(ARQUIVOS.map(a => new Request(a, { cache: 'reload' }))))); });
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));

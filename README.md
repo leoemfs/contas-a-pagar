@@ -4,7 +4,7 @@ Transforma o PDF **Relatório Central de Pagamento** (SOULMV) em planilha do Exc
 
 **Abrir:** https://leoemfs.github.io/contas-a-pagar/
 
-- **Conversor**: solte um ou mais PDFs, confira os totais e exporte. O Excel traz as abas Geral, Fornecedores e Impostos, separadas por empresa.
+- **Conversor**: solte um ou mais PDFs, confira os totais e exporte. O Excel traz as abas Geral, Fornecedores e Impostos, separadas por empresa. A setinha no título de cada coluna tira linhas da planilha; o botão «Colunas» tira colunas inteiras.
 - **Cadastro**: diz quais nomes são fornecedores e quais são impostos. Pode ser exportado e importado em JSON.
 - **Configurações**: tema, cor de destaque e instalação.
 

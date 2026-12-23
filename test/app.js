@@ -51,6 +51,20 @@ srv.listen(0, async () => {
     ok(abas[0].includes('Total geral (4 registros)') && abas[1].includes('(3 registros)') && abas[2].includes('(1 registros)'), 'Excel com Geral, Fornecedores e Impostos');
     ok(abas[0].indexOf('Empresa 1<') < abas[0].indexOf('Empresa 2<') && abas[0].includes('EMPRESA FICTICIA &amp; CIA') && abas.every(a => !/undefined|NaN/.test(a)), 'empresas em ordem, textos e números íntegros');
 
+    const planilha = async () => { const [d] = await Promise.all([p.waitForEvent('download'), p.click('#exportar')]); await d.saveAs(x); return p.evaluate(async a => (await JSZip.loadAsync(new Uint8Array(a))).file('xl/worksheets/sheet1.xml').async('string'), [...fs.readFileSync(x)]); };
+    await p.click('[data-col=forn]'); await p.fill('#fBusca', 'ficticia'); await p.click('#fTodos'); await p.click('[data-fecha]');
+    ok(await T('#nReg') === '1' && await T('#nRegDe') === 'de 4 lidos' && await T('#nAberto') === 'R$ 100,10' && (await T('#arqs')).includes('Confere com o total do PDF'), 'filtro tira o fornecedor, com e sem acento, e a conferência não muda');
+    ok(!(await planilha()).includes('FICTICIA') && (await T('#status')).includes('3 registros ficaram de fora'), 'o que foi tirado não sai no Excel');
+    await p.click('[data-limpa=_tudo]'); await p.click('[data-col=venc]'); await p.fill('#fDe', '2026-12-20'); await p.fill('#fAte', '2026-12-21'); await p.click('[data-fecha]');
+    ok(await T('#nReg') === '2', 'vencimento de/até inclui os dois dias'); await p.click('[data-limpa=venc]');
+    await p.click('#btnColunas'); await p.click('[data-sai=parc]'); await p.click('[data-sai=dup]'); await p.click('[data-fecha]'); const semDup = await planilha();
+    ok(!/Parc\.|Valor da Duplicata/.test(semDup) && semDup.includes('<c r="G5" s="6"><f>SUM(G3:G4)</f><v>1137848.6</v></c>'), 'colunas tiradas não saem e o subtotal acompanha');
+    await p.click('#btnColunas'); for (const c of ['conta', 'empresa', 'doc', 'forn', 'venc', 'dias']) await p.click(`[data-sai=${c}]`); const soValor = await planilha();
+    ok(soValor.includes('Subtotal empresa 1') && soValor.includes('<c r="A6" s="6"><f>SUM(A3:A4)</f>') && soValor.includes('<f>A6+A12</f><v>1139093.16</v>'), 'só a coluna de valor: rótulo em linha própria e soma certa');
+    await p.click('#btnColunas'); await p.click('[data-sai=aberto]'); ok(await p.isDisabled('#exportar'), 'sem nenhuma coluna não exporta'); await p.click('[data-sai=conta]'); await p.click('[data-fecha]');
+    await p.click('[data-col=empresa]'); await p.click('[data-so="0"]'); const p2 = await b.newPage(); await p2.goto(url); await p2.setInputFiles('#arquivo', certo); await p2.waitForSelector('#corpoReg tr');
+    ok(await T('#nReg') === '2' && await p2.textContent('#nReg') === '4' && (await p2.textContent('#filtrosAtivos')).includes('Colunas fora: Empresa'), 'ao reabrir, as colunas ficam e o filtro de linhas zera'); await p2.close(); await p.click('[data-limpa=_tudo]');
+
     await ler([falso, errado]);
     ok((await T('#arqs')).includes('Não lido') && (await T('#arqs')).includes('Não confere com o total do PDF') && await T('#nReg') === '5', 'arquivo ruim não derruba os outros; diferença de total é avisada');
 
