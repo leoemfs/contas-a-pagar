@@ -1,8 +1,9 @@
 import { lerPdf, conferir, centavos } from './leitura-pdf.js';
 import { gerarExcel } from './planilha.js';
 import * as Cadastro from './cadastro.js';
+import { COLUNAS, filtrar, colunaFora, colunasQueSaem, limparLinhas, desenharFiltros, fecharFiltro, iniciarFiltro } from './filtro.js';
 
-const VERSAO = '1.0.0', POR_PAGINA = 100;
+const VERSAO = '1.1.0', POR_PAGINA = 100;
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const reais = n => n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -58,7 +59,8 @@ $('navArea').onclick = e => {
 };
 
 /* ---------- Conversor ---------- */
-let linhas = [], arquivos = [], pagina = 0, lendo = false;
+// linhas: tudo que foi lido; saem: o que passa pelo filtro e vai para a planilha.
+let linhas = [], saem = [], arquivos = [], pagina = 0, lendo = false;
 function andamento(texto, parte) {
   $('andamento').hidden = !texto; $('andamentoTxt').textContent = texto || '';
   const p = Math.round((parte || 0) * 100), b = $('andamento').querySelector('.barra');
@@ -68,7 +70,7 @@ async function lerArquivos(escolhidos) {
   if (lendo) return;
   const pdfs = [...escolhidos].filter(f => /\.pdf$/i.test(f.name) || f.type === 'application/pdf');
   if (!pdfs.length) return mensagem('status', 'Escolha arquivos em formato PDF.', 'err');
-  lendo = true; $('solta').classList.add('lendo'); $('limpar').disabled = $('exportar').disabled = true; mensagem('status', '');
+  fecharFiltro(); lendo = true; $('solta').classList.add('lendo'); $('limpar').disabled = $('exportar').disabled = true; mensagem('status', '');
   const repetidos = [];
   for (const [i, f] of pdfs.entries()) {
     const id = `${f.name}|${f.size}|${f.lastModified}`, de = pdfs.length > 1 ? ` (arquivo ${i + 1} de ${pdfs.length})` : '';
@@ -85,7 +87,7 @@ async function lerArquivos(escolhidos) {
       arquivos.push({ id, nome: f.name, erro: /^Nenhum registro/.test(e.message) ? e.message : e.name === 'PasswordException' ? 'O PDF tem senha.' : 'Não foi possível ler este arquivo: ' + e.message });
     }
   }
-  andamento(''); lendo = false; $('solta').classList.remove('lendo'); $('limpar').disabled = $('exportar').disabled = false;
+  andamento(''); lendo = false; $('solta').classList.remove('lendo'); $('limpar').disabled = false;
   if (repetidos.length) mensagem('status', `Já estava na lista e não foi somado de novo: ${repetidos.join(', ')}.`, 'warn');
   pagina = 0; desenhar();
 }
@@ -101,32 +103,38 @@ function desenharArquivos() {
 function desenharConversor() {
   desenharArquivos();
   $('resultado').hidden = !linhas.length;
-  const q = { F: 0, I: 0, '': 0 };
-  for (const l of linhas) q[Cadastro.tipoDe(l.forn)]++;
-  $('nReg').textContent = inteiro(linhas.length); $('nF').textContent = inteiro(q.F); $('nI').textContent = inteiro(q.I);
-  $('nSem').textContent = inteiro(q['']); $('nSemCx').classList.toggle('pend', q[''] > 0);
-  $('nAberto').textContent = 'R$ ' + reais(centavos(linhas.reduce((t, l) => t + l.aberto, 0)));
-  desenharPagina();
+  saem = filtrar(linhas);
+  const contar = lista => { const q = { F: 0, I: 0, '': 0, aberto: 0 }; for (const l of lista) { q[Cadastro.tipoDe(l.forn)]++; q.aberto += l.aberto; } q.aberto = centavos(q.aberto); return q; };
+  const lidos = contar(linhas), q = saem === linhas ? lidos : contar(saem);
+  const numero = (id, n, de, f = inteiro) => { $(id).textContent = f(n); $(id + 'De').textContent = n === de ? '' : `de ${f(de)} lidos`; };
+  numero('nReg', saem.length, linhas.length); numero('nF', q.F, lidos.F); numero('nI', q.I, lidos.I); numero('nSem', q[''], lidos['']);
+  numero('nAberto', q.aberto, lidos.aberto, n => 'R$ ' + reais(n));
+  $('nSemCx').classList.toggle('pend', q[''] > 0);
+  liberarExportar(); desenharFiltros(); desenharPagina();
 }
+const celula = (l, k) => k === 'venc' ? l.vencTxt : k === 'tipo' ? etiqueta(Cadastro.tipoDe(l.forn)) : k === 'dup' || k === 'aberto' ? reais(l[k]) : esc(l[k]);
+const liberarExportar = () => { $('exportar').disabled = lendo || !saem.length || !colunasQueSaem().length; };
 function desenharPagina() {
-  const ini = pagina * POR_PAGINA, parte = linhas.slice(ini, ini + POR_PAGINA);
-  $('corpoReg').innerHTML = parte.map(l => `<tr><td class="n">${l.conta}</td><td class="n">${l.empresa}</td><td>${esc(l.doc)}</td><td class="n">${esc(l.parc)}</td><td>${esc(l.forn)}</td><td>${l.vencTxt}</td><td class="n">${l.dias}</td><td class="n">${reais(l.dup)}</td><td class="n">${reais(l.aberto)}</td><td>${etiqueta(Cadastro.tipoDe(l.forn))}</td></tr>`).join('');
-  $('pagTxt').textContent = parte.length ? `${inteiro(ini + 1)} a ${inteiro(ini + parte.length)} de ${inteiro(linhas.length)}` : '';
-  $('pagAnt').disabled = pagina === 0; $('pagProx').disabled = ini + POR_PAGINA >= linhas.length;
+  const ini = pagina * POR_PAGINA, parte = saem.slice(ini, ini + POR_PAGINA);
+  $('corpoReg').innerHTML = parte.map(l => `<tr>${COLUNAS.map(c => `<td class="${c.n ? 'n' : ''}${colunaFora(c.k) ? ' fora' : ''}">${celula(l, c.k)}</td>`).join('')}</tr>`).join('')
+    || `<tr><td colspan="${COLUNAS.length}" class="vazio">Nenhum registro com esses filtros.</td></tr>`;
+  $('pagTxt').textContent = parte.length ? `${inteiro(ini + 1)} a ${inteiro(ini + parte.length)} de ${inteiro(saem.length)}` : '';
+  $('pagAnt').disabled = pagina === 0; $('pagProx').disabled = ini + POR_PAGINA >= saem.length;
 }
 const mudarPagina = d => { pagina += d; desenharPagina(); $('corpoReg').closest('.tw').scrollTop = 0; };
 $('pagAnt').onclick = () => mudarPagina(-1); $('pagProx').onclick = () => mudarPagina(1);
-$('limpar').onclick = () => { linhas = []; arquivos = []; pagina = 0; mensagem('status', ''); desenhar(); };
+$('limpar').onclick = () => { limparLinhas(); fecharFiltro(); linhas = []; arquivos = []; pagina = 0; mensagem('status', ''); desenhar(); };
 $('exportar').onclick = async () => {
-  const abas = [['Geral', linhas], ['Fornecedores', linhas.filter(l => Cadastro.tipoDe(l.forn) === 'F')], ['Impostos', linhas.filter(l => Cadastro.tipoDe(l.forn) === 'I')]];
+  const abas = [['Geral', saem], ['Fornecedores', saem.filter(l => Cadastro.tipoDe(l.forn) === 'F')], ['Impostos', saem.filter(l => Cadastro.tipoDe(l.forn) === 'I')]], tirados = linhas.length - saem.length;
   $('exportar').disabled = true;
   try {
     const d = new Date(), dia = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
-    baixar(await gerarExcel(abas), `central_pagamento_${dia}.xlsx`);
-    mensagem('status', `Excel gerado: ${abas.map(([n, l]) => `${n} (${inteiro(l.length)})`).join(', ')}.`, 'ok');
+    baixar(await gerarExcel(abas, colunasQueSaem()), `central_pagamento_${dia}.xlsx`);
+    mensagem('status', `Excel gerado: ${abas.map(([n, l]) => `${n} (${inteiro(l.length)})`).join(', ')}.` + (tirados ? ` ${plural(tirados, 'registro ficou', 'registros ficaram')} de fora pelo filtro.` : ''), 'ok');
   } catch (e) { console.error(e); mensagem('status', 'Não foi possível gerar o Excel: ' + e.message, 'err'); }
-  $('exportar').disabled = false;
+  liberarExportar();
 };
+iniciarFiltro(() => linhas, () => { pagina = 0; desenharConversor(); });
 const solta = $('solta');
 solta.onclick = () => $('arquivo').click();
 solta.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('arquivo').click(); } };

@@ -8,7 +8,7 @@ O dono, Leonardo, **não é desenvolvedor**: usa, testa e pede melhorias. Respon
 2. Procure com `grep` o trecho exato e abra só os arquivos do item.
 
 ## Arquivos
-- `js/leitura-pdf.js` lê o PDF; `js/planilha.js` monta o Excel; `js/cadastro.js` guarda os nomes; `js/aparencia.js` tema e cor; `js/app.js` as telas.
+- `js/leitura-pdf.js` lê o PDF; `js/planilha.js` monta o Excel; `js/cadastro.js` guarda os nomes; `js/filtro.js` escolhe as linhas e colunas que saem; `js/aparencia.js` tema e cor; `js/app.js` as telas.
 - `sw.js`: arquivo novo no app entra na lista `ARQUIVOS`, senão não abre sem internet.
 - Versão: `VERSAO` em `js/app.js`.
 - Teste: `node test/app.js` (PDF fictício, precisa do Playwright).
