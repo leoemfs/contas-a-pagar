@@ -1,0 +1,6 @@
+dados/
+node_modules/
+*.pdf
+*.xlsx
+*.csv
+cadastro_*.json

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Contas a Pagar</title>
+<meta name="description" content="Transforma o Relatório Central de Pagamento (PDF) em planilha, direto no navegador.">
+<meta name="theme-color" content="#172536">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icones/icone.svg">
+<link rel="apple-touch-icon" href="icones/icone-192.png">
+<link rel="stylesheet" href="css/app.css">
+<script src="js/aparencia.js"></script>
+<script src="lib/jszip.min.js" defer></script>
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<div class="shell" id="shell">
+  <aside class="sidebar">
+    <div class="brand"><img class="brand-mark" src="icones/icone.svg" alt=""><div class="brand-nome"><strong>Contas a Pagar</strong><small id="versao"></small></div>
+      <button type="button" id="btnMenu" class="hamb" aria-label="Recolher ou expandir o menu" aria-expanded="true" title="Recolher/expandir menu (Ctrl+B)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
+    <nav class="nav" aria-label="Navegação principal">
+      <h4 class="grupo-nav">Trabalho do dia</h4>
+      <a href="#conversor" class="nav-area" id="navArea" role="button" aria-expanded="true" aria-controls="navSubs"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6.5 9.5v.1M17.5 14.5v.1"/></svg><span class="rot">Central de pagamento</span><span class="nav-seta" aria-hidden="true">▾</span></a>
+      <div class="nav-subs" id="navSubs" role="group" aria-label="Central de pagamento">
+        <a href="#conversor" class="nav-sub" data-tela="conversor" aria-label="Conversor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13"/><path d="M14 4l4 4-4 4"/><path d="M20 16H7"/><path d="M10 12l-4 4 4 4"/></svg><span class="rot">Conversor</span><span class="dica" aria-hidden="true">Conversor</span></a>
+        <a href="#cadastro" class="nav-sub" data-tela="cadastro" aria-label="Cadastro"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg><span class="rot">Cadastro</span><b id="navPend" class="pill" title="Nomes do PDF sem cadastro" hidden></b><span class="dica" aria-hidden="true">Cadastro</span></a>
+      </div>
+      <h4 class="grupo-nav">Configurações</h4>
+      <a href="#configuracoes" data-tela="configuracoes" aria-label="Configurações"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span class="rot">Configurações</span><span class="dica" aria-hidden="true">Configurações</span></a>
+    </nav>
+    <div class="side-note"><strong>Processamento local</strong><p>Os PDFs são lidos só neste navegador e não vão para a internet.</p></div>
+  </aside>
+  <main class="main">
+    <header class="topo"><div><span class="eyebrow" id="area">CENTRAL DE PAGAMENTO</span><h1 id="titulo">Conversor</h1></div></header>
+    <nav id="abasTopo" class="abas-topo" aria-label="Telas abertas"></nav>
+
+    <section id="tela-conversor">
+      <div class="card">
+        <div id="solta" class="dz" tabindex="0" role="button">Arraste os PDFs aqui ou clique para escolher<small>Relatório Central de Pagamento (SOULMV). Aceita vários arquivos.</small></div>
+        <input id="arquivo" type="file" accept="application/pdf,.pdf" multiple hidden>
+        <div id="andamento" hidden><p class="msg" id="andamentoTxt"></p><div class="barra" role="progressbar" aria-labelledby="andamentoTxt" aria-valuemin="0" aria-valuemax="100"><i></i></div></div>
+        <p class="msg" id="status" role="status"></p>
+        <ul class="arqs" id="arqs"></ul>
+      </div>
+      <div id="resultado" hidden>
+        <div class="nums">
+          <div class="num"><b id="nReg"></b><small>Registros</small></div>
+          <div class="num"><b id="nF"></b><small>De fornecedores</small></div>
+          <div class="num"><b id="nI"></b><small>De impostos</small></div>
+          <div class="num" id="nSemCx"><b id="nSem"></b><small>Sem cadastro</small></div>
+          <div class="num"><b id="nAberto"></b><small>Total em aberto</small></div>
+        </div>
+        <div class="card">
+          <div class="cab"><h2>Registros lidos</h2><div class="acoes"><button type="button" class="sec" id="limpar">Limpar</button><button type="button" id="exportar">Exportar para Excel</button></div></div>
+          <div class="tw" tabindex="0" role="region" aria-label="Registros lidos"><table id="tabReg"><thead><tr><th class="n">Conta</th><th class="n">Empresa</th><th>Nr.Doc.</th><th class="n">Parc.</th><th>Fornecedor</th><th>Vencimento</th><th class="n">Dias em atraso</th><th class="n">Valor da duplicata</th><th class="n">Valor em aberto</th><th>Tipo</th></tr></thead><tbody id="corpoReg"></tbody></table></div>
+          <div class="paginacao"><span id="pagTxt"></span><button type="button" class="sec mini" id="pagAnt">Anterior</button><button type="button" class="sec mini" id="pagProx">Próxima</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tela-cadastro" hidden>
+      <div class="card">
+        <h2>Pesquisar ou cadastrar</h2>
+        <p class="lead">O cadastro separa os registros nas abas Fornecedores e Impostos do Excel.</p>
+        <div class="busca">
+          <label class="campo">Nome, como aparece na coluna Fornecedor do relatório<input id="busca" type="search" autocomplete="off"></label>
+          <button type="button" data-novo="F">Cadastrar fornecedor</button><button type="button" class="sec" data-novo="I">Cadastrar imposto</button>
+        </div>
+        <p class="msg" id="msgCad" role="status"></p>
+      </div>
+      <div class="card" id="cxPend" hidden>
+        <h2>Nomes do PDF sem cadastro <span class="badge warn" id="qtdPend"></span></h2>
+        <p class="lead">Sem classificação, eles saem só na aba Geral do Excel.</p>
+        <div class="tw"><table class="tabela-nomes"><thead><tr><th>Nome</th><th class="n">Registros</th><th class="act">Classificar como</th></tr></thead><tbody id="corpoPend"></tbody></table></div>
+      </div>
+      <div class="card">
+        <div class="cab"><h2>Nomes cadastrados</h2><div class="acoes"><button type="button" class="sec" id="importarJson">Importar JSON</button><button type="button" class="sec" id="exportarJson">Exportar JSON</button><input id="arquivoJson" type="file" accept=".json,application/json" hidden></div></div>
+        <div class="cab"><label class="filtro small">Mostrar<select id="filtroTipo"><option value="">Todos</option><option value="F">Fornecedores</option><option value="I">Impostos</option></select></label><span class="small muted" id="qtdCad"></span></div>
+        <div class="tw"><table class="tabela-nomes"><thead><tr><th>Nome</th><th>Tipo</th><th></th></tr></thead><tbody id="corpoCad"></tbody></table></div>
+      </div>
+    </section>
+
+    <section id="tela-configuracoes" hidden>
+      <div class="ap-grade">
+        <div class="card"><h2>Aparência</h2><p class="lead">Vale só neste navegador, e a mudança vale na hora.</p>
+          <h3 class="ap-h" id="rotTema">Tema</h3><div class="ap-ops ap-ops3" id="opTema" role="radiogroup" aria-labelledby="rotTema"></div>
+          <h3 class="ap-h" id="rotCor">Cor de destaque</h3><div class="acentos" id="opCor" role="radiogroup" aria-labelledby="rotCor"></div>
+          <div class="acoes"><button type="button" class="sec" id="aparenciaPadrao">Voltar ao padrão</button></div>
+        </div>
+        <div class="card"><h2>Aplicativo</h2>
+          <dl class="kv"><dt>Versão</dt><dd id="sobreVersao"></dd><dt>Instalação</dt><dd id="sobreInst"></dd></dl>
+          <div class="acoes"><button type="button" id="instalar" hidden>Instalar aplicativo</button></div>
+          <p class="assinatura">Uma ferramenta de Leonardo e Claude, da mesma família do Repasse Médico e da Central do Faturamento.</p>
+        </div>
+      </div>
+    </section>
+    <footer class="rodape">Ferramenta de apoio: não altera o SOULMV. Confira os valores antes de pagar.</footer>
+  </main>
+</div>
+<dialog id="dlgNome"><form method="dialog"><h3>Editar nome</h3>
+  <label class="campo">Nome *<input type="text" id="edNome" autocomplete="off"></label>
+  <label class="campo">Tipo *<select id="edTipo"><option value="F">Fornecedor</option><option value="I">Imposto</option></select></label>
+  <p class="msg txt-err" id="edErro" role="alert"></p>
+  <div class="dlg-botoes"><button type="button" class="perigo" id="edExcluir">Excluir</button><button type="button" class="sec" id="edCancelar">Cancelar</button><button type="submit">Salvar</button></div>
+</form></dialog>
+</body>
+</html>
