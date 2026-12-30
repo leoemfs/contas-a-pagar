@@ -10,4 +10,5 @@
 - (nada no momento)
 
 ## Ideias
+- **Entrar no Flow, o sistema da empresa** (pedido em 30/12/2026, plano futuro): documento para a TI em `docs/integracao-flow.md`. Por ser a ferramenta mais simples, serve de piloto.
 - Versão nova: apertar F5 várias vezes na mesma aba pode manter a versão antiga (o navegador reaproveita o `app.js`); abrir em outra aba resolve. Já acontecia na 1.0.0. Ver se vale um aviso «Há versão nova».
